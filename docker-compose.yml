@@ -1,0 +1,26 @@
+version: "3.9"
+services:
+  app:
+    build: .
+    environment:
+      - DEFAULT_IP_LIMIT_RPS=5
+      - DEFAULT_TOKEN_LIMIT_RPS=10
+      - DEFAULT_IP_BLOCK_TTL=5m
+      - DEFAULT_TOKEN_BLOCK_TTL=1m
+      - HEADER_TOKEN_NAME=API_KEY
+      - REDIS_ADDR=redis:6379
+      - REDIS_DB=0
+    ports:
+      - "8080:8080"
+    depends_on:
+      - redis
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server","--databases","16"]
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
